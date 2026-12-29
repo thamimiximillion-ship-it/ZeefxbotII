@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#DC2626"><link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon-192.png">
+<title>Algo EA Red Control</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#F5F7FA;color:#0F172A;font:13px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:5;min-height:64px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:env(safe-area-inset-top,0px) 24px 0;background:#ffffffd9;backdrop-filter:blur(8px)}
+h1{font-size:20px;margin:0}h2{font-size:14px;color:#475569;text-transform:uppercase;letter-spacing:.04em;margin:0 0 12px}
+main{max-width:1280px;margin:auto;padding:20px 24px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.card{background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:16px;box-shadow:0 1px 3px #0f172a0f,0 1px 2px #0f172a0a;overflow-x:auto;animation:in .25s ease-out both}
+.kpis,.split{display:grid;gap:20px}.kpis{grid-template-columns:repeat(4,1fr)}.split{grid-template-columns:minmax(0,65fr) minmax(0,35fr);align-items:start}
+@media(max-width:800px){.kpis{grid-template-columns:1fr 1fr;gap:12px}.split{grid-template-columns:minmax(0,1fr)}}
+b.v{display:block;font-size:24px;font-weight:600;margin:4px 0}.row{display:flex;flex-wrap:wrap;gap:8px 24px}
+.bar{height:6px;background:#E5E7EB;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#DC2626;transition:width .4s ease}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;white-space:nowrap;border-top:1px solid #E5E7EB}@media(hover:hover){tr:hover{background:#F8FAFC}}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;background:#DBEAFE;color:#2563EB}.g{background:#DCFCE7;color:#16A34A}.r{background:#FEE2E2;color:#DC2626}.a{background:#FEF3C7;color:#D97706}.off{background:#F1F5F9;color:#64748B}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px}.live .dot{animation:pulse 2s infinite}
+label{display:block;color:#64748B;margin-bottom:8px}input,textarea{display:block;width:100%;min-height:40px;border:1px solid #E2E8F0;border-radius:10px;padding:8px;font:inherit}
+input:focus,textarea:focus{outline:3px solid #dc262633}
+input.sw{appearance:none;display:inline-block;vertical-align:middle;width:52px;height:28px;min-height:0;padding:0;border:0;border-radius:99px;background:#CBD5E1;position:relative;cursor:pointer;transition:.2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.sw:checked{background:#16A34A}.sw:checked:after{transform:translateX(24px)}
+button{border:0;border-radius:10px;padding:10px 16px;font:600 13px inherit;cursor:pointer}
+.seg{display:grid;grid-template-columns:1fr 1fr;position:relative;background:#F1F5F9;border-radius:10px;padding:4px;margin-bottom:12px}.seg button{background:none;position:relative;color:#334155}
+.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#fff;border-radius:8px;box-shadow:0 1px 3px #0f172a26;transition:transform .2s cubic-bezier(.4,0,.2,1)}
+#save{width:100%;background:#DC2626;color:#fff;transition:transform .15s,background .15s}@media(hover:hover){#save:hover{background:#B91C1C;transform:translateY(-1px)}}#save:active{transform:scale(.98)}#save.ok{background:#16A34A}
+.spin{display:inline-block;width:12px;height:12px;margin-right:6px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.chip{background:#F1F5F9;color:#334155;border:1px solid #E2E8F0;padding:6px 12px}.chip.on{background:#E2E8F0;border-color:#64748B}
+#log{max-height:260px;overflow:auto;font-family:'JetBrains Mono',monospace}
+#toasts{position:fixed;top:0;right:12px;z-index:9;padding-top:calc(72px + env(safe-area-inset-top,0px));display:grid;gap:8px;max-width:calc(100% - 24px);pointer-events:none}
+.toast{background:#fff;border:1px solid #E5E7EB;border-left:4px solid var(--c);border-radius:10px;padding:10px 14px;box-shadow:0 4px 12px #0f172a1f;animation:slide .25s ease-out}
+.up{animation:up .6s}.down{animation:down .6s}
+@keyframes up{from{background:rgba(22,163,74,.12)}}@keyframes down{from{background:rgba(220,38,38,.12)}}
+@keyframes pulse{from{box-shadow:0 0 0 0 currentColor}to{box-shadow:0 0 0 7px transparent}}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}@keyframes slide{from{opacity:0;transform:translateX(100%)}}@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div><h1>Algo EA Red</h1><span id="conn" class="pill off"><i class="dot"></i><span>Loading</span></span></div>
+<span id="session" class="pill off"><i class="dot"></i><span></span></span>
+<div><span id="mode" class="pill a"></span> Bot <input type="checkbox" class="sw" id="bot" aria-label="Bot on"></div></header>
+<div id="toasts"></div>
+<main>
+<div class="kpis">
+<div class="card">Balance<b class="v" id="bal">-</b></div><div class="card">Equity<b class="v" id="eq">-</b></div>
+<div class="card">Daily PnL<b class="v" id="day">-</b><div class="bar"><i id="dayp"></i></div></div>
+<div class="card">Weekly PnL<b class="v" id="week">-</b><div class="bar"><i id="weekp"></i></div></div></div>
+<div class="card row" id="acct">Waiting for account data</div>
+<div class="split"><div style="display:grid;gap:20px;grid-template-columns:minmax(0,1fr)">
+<div class="card"><h2>Market scanner</h2><table id="scan"></table></div>
+<div class="card"><h2>Open positions</h2><p id="corr" class="pill a" hidden>Correlation Guard Active: Risk split between EURUSD &amp; GBPUSD.</p><table id="pos"></table></div></div>
+<div class="card"><h2>Risk and lots</h2>
+<div class="seg"><i id="slider"></i><button data-m="auto_risk">Auto-Risk %</button><button data-m="fixed">Fixed Lot</button></div>
+<label>Risk % per trade<input id="risk_pct" type="number" step="0.1"></label>
+<label>Fixed lot<input id="fixed_lot" type="number" step="0.01"></label>
+<label>Daily limit %<input id="daily_limit_pct" type="number" step="0.1"></label>
+<label>Weekly limit %<input id="weekly_limit_pct" type="number" step="0.1"></label>
+<label>Min R:R<input id="min_rr" type="number" step="0.1"></label>
+<label>News blackout <input type="checkbox" class="sw" id="news"></label>
+<label>Blackout windows in UTC, one per line<textarea id="blackouts" rows="3" placeholder="2027-01-08 13:00, 2027-01-08 14:00"></textarea></label>
+<button id="save">Save Config</button></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><h2>Activity log</h2><div id="chips">
+<button class="chip on" data-f="all">All</button> <button class="chip" data-f="executed">Executed</button> <button class="chip" data-f="skipped">Skipped</button> <button class="chip" data-f="error">Errors</button></div></div><div id="log"></div></div>
+</main>
+<script>
+const $=i=>document.getElementById(i),all=s=>document.querySelectorAll(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const R=n=>'R '+Number(n).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const F=['risk_pct','fixed_lot','daily_limit_pct','weekly_limit_pct','min_rr'],GREEN='#16A34A',RED='#DC2626';
+let pin=prompt('Access PIN')||'',loaded=false,mode='auto_risk',filter='all',logs=[],seen,wasUp,wasLocked,prev={};
+async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{'X-Pin':pin,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+ if(!r.ok)throw Error((await r.json()).detail);return r.json()}
+function toast(m,c=GREEN){const d=document.createElement('div');d.className='toast';d.style.setProperty('--c',c);d.textContent=m;$('toasts').append(d);setTimeout(()=>d.remove(),4000)}
+function flash(key,n,text){const o=prev[key];prev[key]=n;return `<span class="${o==null||n==o?'':n>o?'up':'down'}">${text}</span>`}
+function pill(id,cls,text,live){$(id).className=`pill ${cls}${live?' live':''}`;$(id).lastElementChild.textContent=text}
+function session(){const d=new Date,h=d.getUTCHours(),wd=d.getUTCDay()%6;
+ const s=wd&&h>=8&&h<10?'London Open • 10:00–12:00 SAST':wd&&h>=13&&h<17?'London–NY Overlap • 15:00–19:00 SAST':'';pill('session',s?'g':'off',s||'Out of Session',s)}
+function setMode(m){mode=m;$('slider').style.transform=`translateX(${m=='fixed'?100:0}%)`}
+function drawLog(){$('log').innerHTML=logs.filter(l=>filter=='all'||l.kind==filter).map(l=>`<p>${new Date(l.t).toLocaleString('en-ZA',{timeZone:'Africa/Johannesburg'})} SAST <span class="pill ${l.kind=='executed'?'g':l.kind=='error'?'r':'a'}">●</span> ${esc(l.msg)}</p>`).join('')||'<p>No entries</p>'}
+const table=(head,rows)=>'<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+(rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')||`<tr><td colspan="${head.length}">Nothing yet</td></tr>`);
+async function refresh(){session();try{
+ const s=await api('/api/status'),a=s.account,c=s.config;
+ pill('conn',s.connected?'g':'r',s.connected?'Connected — Exness ZAR':'MetaAPI disconnected',s.connected);
+ if(wasUp!==undefined&&wasUp!=s.connected)toast(s.connected?'MetaAPI reconnected':'MetaAPI disconnected',s.connected?GREEN:RED);wasUp=s.connected;
+ if(s.locked&&s.locked!=wasLocked)toast('Bot locked: '+s.locked,RED);wasLocked=s.locked;
+ logs=s.logs;if(seen)logs.filter(l=>l.t>seen&&(l.kind=='executed'||l.kind=='skipped')).forEach(l=>toast(l.msg,l.kind=='executed'?GREEN:'#D97706'));
+ seen=logs[0]?.t||seen||' ';drawLog();
+ $('mode').textContent=s.live?'Live orders':'Paper mode';$('bot').checked=s.bot_on;
+ if(a.balance!=null){$('bal').innerHTML=flash('bal',a.balance,R(a.balance));$('eq').innerHTML=flash('eq',a.equity,R(a.equity));
+  for(const [k,l] of [['day',c.daily_limit_pct],['week',c.weekly_limit_pct]])if(s[k]){const d=a.equity-s[k].balance,p=d/s[k].balance*100;$(k).innerHTML=flash(k,d,`${R(d)} (${p.toFixed(2)}%)`);$(k+'p').style.width=Math.min(100,Math.max(0,-p/l*100))+'%'}
+  $('acct').innerHTML=[['Margin',R(a.margin)],['Free margin',R(a.freeMargin)],['Margin level',a.marginLevel?a.marginLevel.toFixed(0)+'%':'-'],['Leverage','1:'+a.leverage],['USDZAR',s.usdzar??'-']].map(x=>`<span>${x[0]} <b>${x[1]}</b></span>`).join('')}
+ $('scan').innerHTML=table(['Symbol','Bid','Ask','Spread / Max','D1/H4 Bias','Zone','Key Liquidity','Status'],Object.entries(s.scanner).map(([k,v])=>[k,flash(k+'b',v.bid,v.bid??'-'),flash(k+'a',v.ask,v.ask??'-'),`${v.spread??'-'} / ${v.max??'-'}`,v.bias>0?'<span class="pill g">Up</span>':v.bias<0?'<span class="pill r">Down</span>':'-',v.zone=='-'?'-':`<span class="pill ${v.zone=='Premium'?'a':''}">${esc(v.zone)}</span>`,esc(v.levels),esc(v.status)]));
+ $('pos').innerHTML=table(['Ticket','Symbol','Side','Lots','Entry','SL','TP','Swap','Floating PnL'],s.positions.map(p=>[esc(p.id),esc(p.symbol),p.type.endsWith('BUY')?'<span class="pill g">buy</span>':'<span class="pill r">sell</span>',p.volume,p.openPrice,p.stopLoss??'-',p.takeProfit??'-',R(p.swap||0),flash(p.id,p.profit,R(p.profit))]));
+ $('corr').hidden=!['EURUSD','GBPUSD'].every(x=>s.positions.some(p=>p.symbol.startsWith(x)));
+ if(!loaded){F.forEach(f=>$(f).value=c[f]);$('news').checked=c.news_blackout;$('blackouts').value=c.blackouts.map(w=>w.join(', ')).join('\n');setMode(c.lot_mode);loaded=true}
+}catch(e){pill('conn','r',e.message)}}
+all('.card').forEach((c,i)=>c.style.animationDelay=i*50+'ms');
+all('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+all('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.f;all('.chip').forEach(x=>x.classList.toggle('on',x==b));drawLog()});
+$('bot').onchange=async e=>{try{await api('/api/toggle',{bot_on:e.target.checked});toast(e.target.checked?'Bot on':'Bot paused')}catch(x){toast(x.message,RED)}refresh()};
+$('save').onclick=async()=>{const btn=$('save'),b={lot_mode:mode,news_blackout:$('news').checked};F.forEach(f=>b[f]=$(f).value);
+ b.blackouts=$('blackouts').value.split('\n').filter(x=>x.trim()).map(x=>x.split(',').map(y=>y.trim()));
+ btn.disabled=true;btn.innerHTML='<i class="spin"></i>Saving...';
+ try{await api('/api/config',b);loaded=false;await refresh();btn.textContent='Saved ✓';btn.className='ok';toast('Saved ✓')}catch(e){btn.textContent='Not saved';toast(e.message,RED)}
+ setTimeout(()=>{btn.textContent='Save Config';btn.className='';btn.disabled=false},1500)};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
+refresh();setInterval(()=>document.hidden||refresh(),10000);
+</script></body></html>
